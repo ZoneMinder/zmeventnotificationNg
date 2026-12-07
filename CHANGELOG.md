@@ -3,10 +3,25 @@
 All notable changes to this project will be documented in this file.
 
 
+## [7.0.40] - 2026-12-07
+
+### Documentation
+
+- explain the "could not fetch the frame" gateway warning ([87af97a](https://github.com/ZoneMinder/zmeventnotificationNg/commit/87af97a8a74ef63f57659742bdfcc9b968e4f282))
+
+### Features
+
+- keep the user's comments when upgrading a config ([e6c66c2](https://github.com/ZoneMinder/zmeventnotificationNg/commit/e6c66c2723f35dc7fb9628496eaf2a6da737f2fc))
+
+### Miscellaneous
+
+- bump version to v7.0.40 ([5da5a15](https://github.com/ZoneMinder/zmeventnotificationNg/commit/5da5a155a8a735bfa8e906ba8e4d78a490292fcc))
+
 ## [7.0.39] - 2026-11-26
 
 ### Documentation
 
+- update CHANGELOG for v7.0.39 ([2e7c262](https://github.com/ZoneMinder/zmeventnotificationNg/commit/2e7c262e34ec929e4a10ec73a61f3b71e5ec4331))
 - drop max_size from the face model example ([a9c5ff9](https://github.com/ZoneMinder/zmeventnotificationNg/commit/a9c5ff945aa1a7b723b1a05b9274c7955abf1348))
 
 ### Miscellaneous
