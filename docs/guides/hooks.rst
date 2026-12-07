@@ -971,6 +971,14 @@ fetches — those requests reach your portal from the gateway's IP instead.
        or the model registered under the wrong type — a face model listed in the
        gateway's ``models`` shorthand registers as ``object``. See
        :ref:`remote-model-names`.
+   * - ``Gateway could not fetch the frame for <name>`` (pyzm 2.5.10+)
+     - URL mode only: the gateway could not download the frame from
+       ZoneMinder. A 404 on a live event is normal, since ZM has not written
+       that frame yet, and the hook retries it up to ``max_attempts`` times.
+       A 401 or 403 means the gateway cannot authenticate to ZM, and a
+       connection error means it cannot reach the portal URL. See the pyzm
+       `URL-mode retry notes
+       <https://pyzmng.readthedocs.io/en/latest/guide/serve.html#serve-url-retry>`__.
    * - Gateway logs ``cannot determine an origin framework``
      - A ``models`` entry matched no file on disk and fell back to
        ``type: object`` / ``framework: opencv`` with no weights. Declare that
