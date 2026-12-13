@@ -56,21 +56,41 @@ class TestImportZmZones:
         assert g.polygons[0]['value'] == [(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0)]
         assert g.polygons[0]['pattern'] is None
 
-    def test_inactive_zones_skipped(self):
-        """Inactive zones are not imported."""
+    def test_inactive_and_privacy_zones_imported_with_type(self):
+        """Inactive and Privacy zones are imported with their type, so pyzm can cut them out."""
         from zmes_hook_helpers.utils import import_zm_zones
 
         mock_zm = MagicMock()
         mock_monitor = MagicMock()
         mock_monitor.get_zones.return_value = [
             _make_zone("Active Zone", "0,0 100,0 100,100 0,100", "Active"),
-            _make_zone("Disabled Zone", "50,50 150,50 150,150 50,150", "Inactive"),
+            _make_zone("Tree", "50,50 150,50 150,150 50,150", "Inactive"),
+            _make_zone("Window", "10,10 20,10 20,20 10,20", "Privacy"),
         ]
         mock_zm.monitor.return_value = mock_monitor
 
         import_zm_zones("1", None, mock_zm)
-        assert len(g.polygons) == 1
-        assert g.polygons[0]['name'] == 'active_zone'
+        assert [(p['name'], p['type']) for p in g.polygons] == [
+            ('active_zone', 'Active'), ('tree', 'Inactive'), ('window', 'Privacy'),
+        ]
+
+    def test_only_triggered_still_imports_hole_zones(self):
+        """An Inactive zone never appears in the alarm cause, but it must still cut its hole."""
+        from zmes_hook_helpers.utils import import_zm_zones
+
+        g.config['only_triggered_zm_zones'] = 'yes'
+
+        mock_zm = MagicMock()
+        mock_monitor = MagicMock()
+        mock_monitor.get_zones.return_value = [
+            _make_zone("Driveway", "0,0 100,0 100,100 0,100"),
+            _make_zone("Backyard", "50,50 150,50 150,150 50,150"),
+            _make_zone("Tree", "20,20 40,20 40,40 20,40", "Inactive"),
+        ]
+        mock_zm.monitor.return_value = mock_monitor
+
+        import_zm_zones("1", "Motion: Driveway", mock_zm)
+        assert [p['name'] for p in g.polygons] == ['driveway', 'tree']
 
     def test_only_triggered_zm_zones_filters_by_reason(self):
         """When only_triggered_zm_zones is yes, only zones matching alarm reason are imported."""

@@ -511,8 +511,8 @@ class TestImportZmZonesPatternPassthrough:
         assert poly["pattern"] is None
         assert poly["ignore_pattern"] is None
 
-    def test_inactive_zones_skipped(self):
-        """Zones with Type=Inactive are skipped."""
+    def test_inactive_zones_imported_with_type(self):
+        """Zones with Type=Inactive are imported with their type, for pyzm to cut out."""
         g.config["only_triggered_zm_zones"] = "no"
         zones = [
             self._make_zone("Active Zone", [(0, 0), (10, 0), (10, 10)],
@@ -523,8 +523,9 @@ class TestImportZmZonesPatternPassthrough:
         client = self._make_zm_client(zones)
         import_zm_zones("1", None, client)
 
-        assert len(g.polygons) == 1
-        assert g.polygons[0]["name"] == "active_zone"
+        assert [(p["name"], p["type"]) for p in g.polygons] == [
+            ("active_zone", "Active"), ("dead_zone", "Inactive"),
+        ]
 
     def test_only_triggered_filters_by_reason(self):
         """With only_triggered_zm_zones=yes, zones not in reason are dropped."""

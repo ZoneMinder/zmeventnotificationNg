@@ -106,7 +106,8 @@ def main_handler():
 
     # --- Detection ---
     stream_cfg = StreamConfig.from_dict(stream_options)
-    zones = [Zone(name=p['name'], points=p['value'], pattern=p.get('pattern'), ignore_pattern=p.get('ignore_pattern')) for p in g.polygons]
+    zones = [Zone(name=p['name'], points=p['value'], pattern=p.get('pattern'), ignore_pattern=p.get('ignore_pattern'),
+                  type=p.get('type', '')) for p in g.polygons]
     if not zones:
         g.logger.Info('No zones in effect: detections anywhere in the frame are kept. '
                       'Set import_zm_zones: "yes" or define monitors.<id>.zones to gate by area.')
