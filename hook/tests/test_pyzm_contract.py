@@ -160,6 +160,38 @@ def test_zone_match_strategy_reaches_pyzm_from_ml_sequence():
     )
 
 
+def test_zone_carries_zm_type_into_the_filter_dict():
+    """zm_detect.py builds Zone(..., type=) from the ZM zone type so pyzm can
+    cut Inactive and Privacy zones out of the others. If pyzm drops the field
+    or stops passing it on, those zones silently go back to keeping detections."""
+    _real_pyzm_or_skip()
+    import importlib
+
+    saved = {k: v for k, v in list(sys.modules.items())
+             if k == "pyzm" or k.startswith("pyzm.")}
+    for k in saved:
+        del sys.modules[k]
+    try:
+        zm_mod = importlib.import_module("pyzm.models.zm")
+        zone = zm_mod.Zone(name="tree", points=[(0, 0), (1, 0), (1, 1)], type="Inactive")
+        as_dict = zone.as_dict()
+        hole_types = zm_mod.HOLE_ZONE_TYPES
+        real_params = set(inspect.signature(zm_mod.Zone).parameters)
+    finally:
+        for k in [k for k in sys.modules if k == "pyzm" or k.startswith("pyzm.")]:
+            del sys.modules[k]
+        sys.modules.update(saved)
+
+    assert as_dict["type"] == "Inactive"
+    assert {"Inactive", "Privacy"} <= set(hole_types)
+
+    # The conftest stub stands in for Zone in every other hook test; it must
+    # take the same arguments and know the same hole types as the real one.
+    stub = saved["pyzm.models.zm"]
+    assert set(inspect.signature(stub.Zone).parameters) == real_params
+    assert set(stub.HOLE_ZONE_TYPES) == set(hole_types)
+
+
 def test_zmclientconfig_derives_portal_only_from_none():
     """zm_detect.py passes portal_url=None when ``portal`` is empty so pyzm
     derives it from api_url. pyzm only derives when portal_url is None."""
