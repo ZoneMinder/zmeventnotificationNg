@@ -3,10 +3,25 @@
 All notable changes to this project will be documented in this file.
 
 
+## [7.0.41] - 2026-12-13
+
+### Features
+
+- pass ZoneMinder Inactive and Privacy zones to pyzm ([296b0bd](https://github.com/ZoneMinder/zmeventnotificationNg/commit/296b0bd82ba4b95f3d46371820ef44b850216147))
+
+### Miscellaneous
+
+- bump version to v7.0.41 ([ef02da0](https://github.com/ZoneMinder/zmeventnotificationNg/commit/ef02da04170bfff095eae03a6548000ff292da20))
+
+### Testing
+
+- contract-test pyzm Zone.type and the stub's Zone ([1e9c4e4](https://github.com/ZoneMinder/zmeventnotificationNg/commit/1e9c4e41cfedf4b744934da831525b454e8aa06d))
+
 ## [7.0.40] - 2026-12-07
 
 ### Documentation
 
+- update CHANGELOG for v7.0.40 ([94930c1](https://github.com/ZoneMinder/zmeventnotificationNg/commit/94930c1e182fb40dea3e365f0d47feee035e3101))
 - explain the "could not fetch the frame" gateway warning ([87af97a](https://github.com/ZoneMinder/zmeventnotificationNg/commit/87af97a8a74ef63f57659742bdfcc9b968e4f282))
 
 ### Features
