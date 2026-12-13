@@ -44,11 +44,12 @@ class _StubStreamConfig:
     def from_dict(cls, d): return cls()
 
 class _StubZone:
-    def __init__(self, name="", points=None, pattern=None, ignore_pattern=None, _raw=None):
+    def __init__(self, name="", points=None, pattern=None, ignore_pattern=None, type="", _raw=None):
         self.name = name
         self.points = points or []
         self.pattern = pattern
         self.ignore_pattern = ignore_pattern
+        self.type = type
         self._raw = _raw or {}
 
     def raw(self):
@@ -60,6 +61,7 @@ class _StubZone:
             "value": self.points,
             "pattern": self.pattern,
             "ignore_pattern": self.ignore_pattern,
+            "type": self.type,
         }
 
 _mock_pyzm.Detector = _StubDetector
@@ -95,6 +97,7 @@ _mock_models_detection = types.ModuleType("pyzm.models.detection")
 _mock_models_detection.DetectionResult = _StubDetectionResult
 _mock_models_zm = types.ModuleType("pyzm.models.zm")
 _mock_models_zm.Zone = _StubZone
+_mock_models_zm.HOLE_ZONE_TYPES = frozenset({"Inactive", "Privacy"})
 
 sys.modules.setdefault("pyzm", _mock_pyzm)
 sys.modules.setdefault("pyzm.log", _mock_log)

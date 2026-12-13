@@ -119,6 +119,7 @@ def normalize_zone_name(name):
 # Imports zone definitions from ZM via pyzm client, joining any patterns the
 # config declared for a zone of the same name onto ZM's geometry.
 def import_zm_zones(mid, reason, zm_client):
+    from pyzm.models.zm import HOLE_ZONE_TYPES
 
     match_reason = False
     if reason:
@@ -134,12 +135,11 @@ def import_zm_zones(mid, reason, zm_client):
 
     for z in zones:
         raw = z.raw().get('Zone', {})
+        zone_type = raw.get('Type', '')
 
-        if raw.get('Type') == 'Inactive':
-            g.logger.Debug(2, 'Skipping {} as it is inactive'.format(z.name))
-            continue
-
-        if match_reason:
+        # Inactive and Privacy zones never appear in the alarm cause, but pyzm
+        # still needs them to cut their area out of the other zones.
+        if match_reason and zone_type not in HOLE_ZONE_TYPES:
             if not findWholeWord(z.name)(reason):
                 g.logger.Debug(1,'dropping {} as zones in alarm cause is {}'.format(z.name, reason))
                 continue
@@ -156,13 +156,14 @@ def import_zm_zones(mid, reason, zm_client):
         zone_cfg = zone_cfg or {}
         pattern = zone_cfg.get('pattern') or z.pattern
         ignore_pattern = zone_cfg.get('ignore_pattern') or z.ignore_pattern
-        g.logger.Debug(2,'importing zoneminder polygon: {} [{}] pattern={} ignore_pattern={}'.format(
-            name, z.points, pattern, ignore_pattern))
+        g.logger.Debug(2,'importing zoneminder polygon: {} [{}] type={} pattern={} ignore_pattern={}'.format(
+            name, z.points, zone_type, pattern, ignore_pattern))
         g.polygons.append({
             'name': name,
             'value': z.points,
             'pattern': pattern,
             'ignore_pattern': ignore_pattern,
+            'type': zone_type,
         })
 
     # A pattern-only zone that matched nothing silently does nothing. Say so.

@@ -497,6 +497,25 @@ def test_detect_event_called_with_signature_zm_detect_expects(harness, monkeypat
     assert 'stream_config' in kw
 
 
+def test_zone_type_reaches_pyzm(harness, monkeypatch, tmp_path):
+    """The ZM zone type rides from g.polygons into pyzm's Zone, so pyzm can
+    treat Inactive and Privacy zones as holes."""
+    harness.cfg['import_zm_zones'] = 'yes'
+
+    def fake_import(mid, reason, zm):
+        g.polygons.extend([
+            {'name': 'all', 'value': [(0, 0), (10, 0), (10, 10)], 'pattern': None,
+             'ignore_pattern': None, 'type': 'Active'},
+            {'name': 'tree', 'value': [(1, 1), (2, 1), (2, 2)], 'pattern': None,
+             'ignore_pattern': None, 'type': 'Inactive'},
+        ])
+
+    monkeypatch.setattr(utils, 'import_zm_zones', fake_import)
+    _run(monkeypatch, tmp_path, ['-e', '55555', '-m', '7'])
+    _, kw = FakeDetector.last_detect_event_call
+    assert [(z.name, z.type) for z in kw['zones']] == [('all', 'Active'), ('tree', 'Inactive')]
+
+
 def test_fakeit_with_show_models_does_not_crash(harness, monkeypatch, tmp_path, capsys):
     """--fakeit + show_models: yes must not KeyError on model_names.
 

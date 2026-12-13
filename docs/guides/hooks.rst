@@ -385,6 +385,14 @@ With ``only_triggered_zm_zones: "yes"``, only the ZM zones named in the alarm ca
 (and ``import_zm_zones`` is forced to ``yes``). Config zones that were not triggered are simply
 absent, and no error is logged for them.
 
+ZM zones of type ``Inactive`` or ``Privacy`` are imported too, but they keep no detections. pyzmNg
+cuts their area out of every other zone, so a detection whose box lies fully inside one is
+dropped. If a tree keeps getting detected as a person, draw an Inactive zone over the tree in
+ZoneMinder. You don't have to carve a notch around it in your Active zone. A box that reaches past
+the Inactive zone still touches the Active zone, so it is kept. Inactive and Privacy zones are
+imported even with ``only_triggered_zm_zones: "yes"``, since they never appear in the alarm cause.
+This needs a pyzmNg release with ``Zone.type``.
+
 .. note::
 
    A monitor with no zones at all — no ``zones:`` block and ``import_zm_zones: "no"`` — is not
