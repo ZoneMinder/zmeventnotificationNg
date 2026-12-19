@@ -3,7 +3,17 @@
 All notable changes to this project will be documented in this file.
 
 
+## [7.0.42] - 2026-12-19
+
+### Miscellaneous
+
+- bump version to v7.0.42 ([340a654](https://github.com/ZoneMinder/zmeventnotificationNg/commit/340a654fd5b7034f611172f208352e191e7e7e0f))
+
 ## [7.0.41] - 2026-12-13
+
+### Documentation
+
+- update CHANGELOG for v7.0.41 ([bb75455](https://github.com/ZoneMinder/zmeventnotificationNg/commit/bb75455012bf8ffb367364c6418e83bf34701333))
 
 ### Features
 
