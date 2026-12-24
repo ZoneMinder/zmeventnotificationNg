@@ -265,8 +265,9 @@ Python unit / integration reference
    * - ``tests/test_pyzm_contract.py``
      - The shape ES consumes from the REAL pyzm: ``DetectionResult`` keys,
        ``detect_event`` signature, ``ml_sequence.general.zone_match_strategy``
-       still reaching ``DetectorConfig``, and ``ZMClientConfig`` deriving the
-       portal URL from ``api_url``
+       still reaching ``DetectorConfig``, ``ZMClientConfig`` deriving the portal
+       URL from ``api_url``, and the shipped object pattern, ALPR labels and aliases
+       accepting the label names of both ONNX and YOLOv4 models
    * - ``tests/test_zm_detect.py``
      - CLI argparse early-exits (version, missing config)
 

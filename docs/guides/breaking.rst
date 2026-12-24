@@ -35,6 +35,9 @@ These fixes change behavior you may notice:
   ``image_path`` are affected; their past-detection history starts over once.
 - **Fresh installs** write ``secrets.yml`` with mode ``640``. Existing files
   are not changed; ``install_doctor`` warns if yours is world-readable.
+- **Motorcycles need a change in an existing objectconfig.yml.** The ONNX models
+  say ``motorcycle``, the old default pattern only had ``motorbike``. An upgrade
+  keeps your pattern; see ``pattern`` in :doc:`hooks`.
 
 pyzmNg v2 and pyzm.serve (ES 7.x)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

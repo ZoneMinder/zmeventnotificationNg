@@ -469,7 +469,7 @@ Here is a concrete example from the default ``objectconfig.yml``:
          model_sequence: "object,face,alpr,audio"
        object:
          general:
-           pattern: "(person|car|motorbike|bus|truck|boat)"
+           pattern: "^(person|car|motorcycle|motorbike|bus|truck|boat)$"
            same_model_sequence_strategy: first
          sequence:
            - name: YOLO ONNX
@@ -515,6 +515,14 @@ Here is a concrete example from the default ``objectconfig.yml``:
   using your ``objectconfig.yml``. The exceptions are model file paths, hardware
   choice and face recognition data, which belong to whichever machine runs the
   model; see :ref:`remote-config-ownership`.
+
+- ``pattern`` must use the label names of your model. The ONNX models say ``motorcycle`` and
+  ``potted plant``, the YOLOv4 ``coco.names`` says ``motorbike`` and ``pottedplant``. An upgrade
+  does not change the values you already have. If your pattern is still
+  ``(person|car|motorbike|bus|truck|boat)``, add ``motorcycle`` to it, and to the ALPR
+  ``pre_existing_labels`` if plates on motorcycles should be read. Add ``potted plant`` to its
+  group in ``aliases``. The pattern is matched from the start of the label, so without a ``$`` at
+  the end ``car`` also accepts ``carrot``.
 
 Leveraging same_model_sequence_strategy and frame_strategy effectively
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -1022,7 +1030,7 @@ Here is a part of my config, for example:
            model_sequence: "object,alpr"
          object:
            general:
-             pattern: "(person|car|motorbike|bus|truck|boat)"
+             pattern: "^(person|car|motorcycle|motorbike|bus|truck|boat)$"
      2:
        # Front lawn
        ml_sequence:

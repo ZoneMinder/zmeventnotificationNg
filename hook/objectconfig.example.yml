@@ -146,11 +146,13 @@ ml:
       #ignore_past_detection_labels: ['dog', 'cat']
       aliases:
         - ['car', 'bus', 'truck', 'boat']
-        - ['broccoli', 'pottedplant']
+        - ['broccoli', 'potted plant', 'pottedplant']
 
     object:
       general:
-        pattern: "(person|car|motorbike|bus|truck|boat)"
+        # Matched from the start of the label, so end it with $ ('car' alone also
+        # accepts 'carrot'). ONNX models say motorcycle, YOLOv4 says motorbike.
+        pattern: "^(person|car|motorcycle|motorbike|bus|truck|boat)$"
         same_model_sequence_strategy: first
       sequence:
         - name: TPU MobileDet
@@ -212,7 +214,7 @@ ml:
     alpr:
       general:
         same_model_sequence_strategy: first
-        pre_existing_labels: ['car', 'motorbike', 'bus', 'truck', 'boat']
+        pre_existing_labels: ['car', 'motorcycle', 'motorbike', 'bus', 'truck', 'boat']
         pattern: ".*"
       sequence:
         - name: Platerecognizer cloud

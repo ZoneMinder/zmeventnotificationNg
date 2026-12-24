@@ -212,3 +212,45 @@ def test_zmclientconfig_derives_portal_only_from_none():
         sys.modules.update(saved)
 
     assert derived == "https://zm.example/zm"
+
+
+def test_shipped_object_defaults_know_the_onnx_label_names():
+    """The ONNX models name classes the Ultralytics way ('motorcycle', 'potted
+    plant'); the YOLOv4 coco.names says 'motorbike' and 'pottedplant'. The
+    shipped defaults must work with both, and pyzm matches the pattern with
+    re.match, so without a '$' 'car' also accepts 'carrot'."""
+    _real_pyzm_or_skip()
+    import importlib
+
+    import yaml
+
+    example = os.path.join(os.path.dirname(__file__), "..", "objectconfig.example.yml")
+    with open(example) as f:
+        ml_sequence = yaml.safe_load(f)["ml"]["ml_sequence"]
+    labels = ["car", "motorcycle", "motorbike", "carrot"]
+
+    saved = {k: v for k, v in list(sys.modules.items())
+             if k == "pyzm" or k.startswith("pyzm.")}
+    for k in saved:
+        del sys.modules[k]
+    try:
+        cfg = importlib.import_module("pyzm.models.config").DetectorConfig.from_dict(ml_sequence)
+        det_mod = importlib.import_module("pyzm.models.detection")
+        filters = importlib.import_module("pyzm.ml.filters")
+        box = det_mod.BBox(0, 0, 10, 10)
+        alpr = [m for m in cfg.models if m.type.value == "alpr"]
+        kept = {m.name: [d.label for d in filters.filter_by_pattern(
+                    [det_mod.Detection(name, 0.9, box) for name in labels], m.pattern)]
+                for m in cfg.models if m.type.value == "object"}
+    finally:
+        for k in [k for k in sys.modules if k == "pyzm" or k.startswith("pyzm.")]:
+            del sys.modules[k]
+        sys.modules.update(saved)
+
+    assert kept
+    for name, kept_labels in kept.items():
+        assert kept_labels == ["car", "motorcycle", "motorbike"], name
+    assert alpr
+    for model in alpr:
+        assert {"motorcycle", "motorbike"} <= set(model.pre_existing_labels), model.name
+    assert any({"pottedplant", "potted plant"} <= set(group) for group in cfg.aliases)
